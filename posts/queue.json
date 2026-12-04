@@ -5038,7 +5038,9 @@
     "at": "2026-12-04 19:30",
     "caption": "Denim - which yarn?\n\n• Indigo ring dyed warp\n• OE and slub yarns\n• Stretch with core-spun Lycra\n• Coarse counts\n\nWe supply spun, filament and fancy yarns from India's leading mills - and make TFO & SNZ yarn on our own floor.\n📩 WhatsApp +91 87672 50274 for an indicative rate within 24 hours.\n🌐 www.shivpriyatexchem.com\n\n#ShivpriyaTexchem #YarnMadeForYou #FabricManufacturing #Weaving #Knitting",
     "branch": "media",
-    "posted": false
+    "posted": false,
+    "fails": 1,
+    "last_error": "API error 403: {\"error\":{\"message\":\"Application request limit reached\",\"type\":\"OAuthException\",\"is_transient\":true,\"code\":4,\"error_subcode\":1349210,\"error_user_title\":\"Rate Limit Exceeded\",\"error_user_msg\":\"You are hitting rate-limits on the node that you are attempting to fetch. Please wait and try"
   },
   {
     "id": "y2026-12-04-s6",
@@ -5048,7 +5050,9 @@
     ],
     "at": "2026-12-04 21:00",
     "branch": "media",
-    "posted": false
+    "posted": true,
+    "media_id": "17942203779123990",
+    "posted_at": "2026-12-05 03:23"
   },
   {
     "id": "y2026-12-05-s1",
