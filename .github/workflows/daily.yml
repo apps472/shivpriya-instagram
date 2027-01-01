@@ -18,6 +18,15 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: (which ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg)) && pip install pillow
+      - name: Restore photo & video library
+        uses: actions/cache@v4
+        with:
+          path: |
+            engine/assets/lib
+            engine/assets/clips
+          key: media-lib-${{ hashFiles('engine/assets/manifest.json') }}
+      - name: Download missing library files (free Unsplash / Pexels)
+        run: python engine/fetch_assets.py
       - name: Render posts
         id: render
         run: python engine/daily.py
