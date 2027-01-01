@@ -216,16 +216,18 @@ def build(outroot, day):
         items += [dict(id=f"y{ds}-wish-story", type="story", files=[F("w-story.jpg")], at=at("07:30")),
                   dict(id=f"y{ds}-wish", type="carousel", files=[F("w-1.jpg"), F("w-2.jpg")], at=at("09:00"),
                        caption=f"{wish}\n\nTeam Shivpriya Texchem & G S & Sons.\n\n" + " ".join(kb.TAGS["core"] + kb.TAGS["fest"]))]
-    for t, fn in stories(out, r, seed): items.append(dict(id=f"y{ds}-{fn[:-4]}", type="story", files=[F(fn)], at=at(t)))
-    c2 = yarn_deck(out, r, seed); c1 = pillar_deck(out, r, seed)
+    import deck2
+    for t, fn in deck2.stories(out, r, seed): items.append(dict(id=f"y{ds}-{fn[:-4]}", type="story", files=[F(fn)], at=at(t)))
+    c2 = deck2.yarn_deck(out, r, seed); c1 = deck2.pillar_deck(out, r, seed)
     fam_tags = kb.TAGS.get(v["fam"], kb.TAGS["spun"])
     cap2 = caption(v["hook"], [v["what"], "Counts: " + v["c"], " · ".join(v["f"][:3])], fam_tags)
     pts = {"M": kb.MOT, "K": kb.KNOW, "H": kb.HUBK, "A": kb.AIK, "F": kb.FABK, "B": kb.BTSK, "V": kb.VALK}[r["pk"]][r["pkey"]]
     cap1 = caption(r["pkey"] + (" - which yarn?" if r["pk"] == "F" else ""), ["• " + p for p in pts[:4]], kb.TAGS[r["pk"]])
+    r1, r2 = deck2.reels(out, r)
     items.append(dict(id=f"y{ds}-c2", type="carousel", files=[F(os.path.basename(x)) for x in c2], at=at("11:00"), caption=cap2))
     items.append(dict(id=f"y{ds}-c1", type="carousel", files=[F(os.path.basename(x)) for x in c1], at=at("17:00"), caption=cap1))
-    items.append(dict(id=f"y{ds}-r1", type="reel", files=[F(reel(c2, out, "r1"))], at=at("13:30"), caption=cap2))
-    items.append(dict(id=f"y{ds}-r2", type="reel", files=[F(reel(c1, out, "r2"))], at=at("19:30"), caption=cap1))
+    items.append(dict(id=f"y{ds}-r1", type="reel", files=[F(r1)], at=at("13:30"), caption=cap2))
+    items.append(dict(id=f"y{ds}-r2", type="reel", files=[F(r2)], at=at("19:30"), caption=cap1))
     for it in items: it.update(branch="media", posted=False)
     items.sort(key=lambda x: x["at"]); json.dump(items, open(os.path.join(out, "items.json"), "w"), indent=1, ensure_ascii=False)
     return items

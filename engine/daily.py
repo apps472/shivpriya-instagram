@@ -15,6 +15,9 @@ for d in days:
     try: its = build.build("_media", d)
     except Exception as e:                      # one bad day must never stop the others
         import traceback; traceback.print_exc(); errors += 1; continue
+    # media is re-rendered for the whole window, so refresh unposted items of that day (slide counts can change)
+    pre = f"y{d.isoformat()}-"
+    q = [p for p in q if not (p["id"].startswith(pre) and not p.get("posted"))]; have = {p["id"] for p in q}
     for it in its:
         if it["id"] not in have: q.append(it); have.add(it["id"]); added += 1
 json.dump(q, open("posts/queue.json", "w"), indent=2, ensure_ascii=False)
