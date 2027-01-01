@@ -196,7 +196,8 @@ def reel(slides, out, name):
 # ---------------- captions ----------------
 def caption(hook, lines, tags):
     return "\n".join([stop(hook), ""] + lines + ["", "We supply spun, filament and fancy yarns from India's leading mills - and make TFO & SNZ yarn on our own floor.",
-           f"📩 WhatsApp {WA} for an indicative rate within 24 hours.", "🌐 www.shivpriyatexchem.com", "", " ".join(kb.TAGS["core"] + tags)])
+           f"📩 WhatsApp {WA} for an indicative rate within 24 hours.", "🌐 www.shivpriyatexchem.com", "",
+           "💾 Save this for later · 🔁 Share with your team · 💬 Comment the count you run", "", " ".join(kb.TAGS["core"] + tags)])
 
 def festival(out, name, f):
     mot = next((m for k, m in kb.FEST_MOTIF.items() if k in name), "mandala")

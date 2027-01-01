@@ -10,8 +10,8 @@ USE_TAG = {"weav": ["weaving"], "warp": ["weaving"], "knit": ["knitting", "knitf
   "athleisure": ["sportswear"]}
 FAM_TAG = {"spun": ["yarn", "spinning"], "filament": ["yarn", "factory"], "dyed": ["yarn"], "fancy": ["yarn", "knitfabric"], "stretch": ["sportswear", "socks", "knitfabric"],
   "technical": ["net", "carpet", "factory"], "warm": ["knitfabric", "yarn"], "sustainable": ["cotton", "fabric", "yarn"]}
-FAM_CLIP = {"spun": ["spinning", "thread"], "filament": ["thread", "spinning", "factory"], "dyed": ["thread", "factory"], "fancy": ["spinning", "thread"], "stretch": ["spinning", "factory"],
-  "technical": ["factory"], "warm": ["spinning"], "sustainable": ["cotton", "spinning"]}
+FAM_CLIP = {"spun": ["spinning", "thread"], "filament": ["thread", "spinning", "factory"], "dyed": ["thread", "factory"], "fancy": ["spinning", "thread", "knit"], "stretch": ["knit", "spinning", "factory"],
+  "technical": ["factory"], "warm": ["knit", "spinning"], "sustainable": ["cotton", "spinning"]}
 def ytags(name):
     v = kb.Y[name]; t = list(FAM_TAG.get(v["fam"], ["yarn"]))
     if "Cotton" in name or "Carded" in name or "Combed" in name: t = ["cotton", "yarn", "spinning"]
@@ -103,7 +103,7 @@ def ptags(k, key):
              "Upholstery": ["fabric"], "Curtains": ["curtains"], "Sportswear": ["sportswear"], "Innerwear": ["tshirt", "knitfabric"], "Home furnishing": ["bed", "curtains"], "Medical textiles": ["fabric", "factory"]}
         return m.get(key, ["fabric"])
     return {"M": ["yarn", "weaving", "spinning", "fabric", "cotton"], "A": ["logistics", "market", "yarn"], "B": ["spinning", "factory", "yarn"], "V": ["factory", "yarn", "spinning"]}[k]
-PCLIP = {"M": ["loom", "spinning", "thread"], "K": ["loom", "spinning"], "H": ["factory", "loom", "logistics"], "A": ["logistics", "thread"], "F": ["fabric", "loom"], "B": ["spinning", "factory"], "V": ["factory", "spinning"]}
+PCLIP = {"M": ["loom", "spinning", "thread", "fabric"], "K": ["loom", "spinning", "knit"], "H": ["factory", "loom", "logistics"], "A": ["logistics", "thread"], "F": ["fabric", "loom", "knit", "factory"], "B": ["spinning", "factory"], "V": ["factory", "spinning"]}
 
 def pillar_deck(out, r, seed):
     dk = Deck(out, "c1"); k, key = r["pk"], r["pkey"]; ds = str(r["dt"])
@@ -121,10 +121,16 @@ def pillar_deck(out, r, seed):
         v2.cover(dk.nxt(), ph0, PCOVER[k], ttl, sub, page=dk.pg())
         if k in ("A", "B") or key.startswith(("1996", "Since 1996", "Raw material")):
             v2.flow(dk.nxt(), PCOVER[k], "Step|By Step.", pts, page=dk.pg(), photo=P(tg, "f"))
+            for i, p in enumerate(pts[:3]):
+                h, _, dt = p.partition(": ")
+                h = re.sub(r"^\d+\s+", "", h)
+                v2.split(dk.nxt(), P(tg, f"s{i}"), f"Step {i+1:02d}", stop(h) + "|", [dt[:1].upper() + dt[1:]] if dt else [], page=dk.pg(), num=f"0{i+1}")
         elif "numbers" in key:
             v2.stats(dk.nxt(), "Ichalkaranji by numbers", "Manchester Of|Maharashtra.", [("60,000", "shuttle powerlooms"), ("15,000", "air-jet looms"), ("12 mn m", "fabric woven per day"), ("6s-120s", "yarn counts used")], page=dk.pg(), photo=P(tg, "st"))
         elif person or k == "V":
             v2.textslide(dk.nxt(), PCOVER[k], half(pts[0]), pts[1:], page=dk.pg(), photo=P(tg, "t") if not person else None)
+            if not person:
+                v2.stats(dk.nxt(), "Shivpriya in numbers", "Three Decades.|One Standard.", [("1996", "brokerage began"), ("2,500+", "customers across India"), ("27", "product lines"), ("300 t", "own output every month")], page=dk.pg(), photo=P(tg, "st"))
         else:
             for i, p in enumerate(pts[:4]):
                 h, _, dt = p.partition(": ")

@@ -18,17 +18,22 @@ for f in _files(CLIPS):
 
 def h(*a): return int(hashlib.md5("|".join(map(str, a)).encode()).hexdigest()[:8], 16)
 
+USE, CUR = {}, "2000-01-01"   # name -> last date used (least-recently-used rotation, so photos and clips don't repeat)
 def pick(tags, key, n=1, pool=PHOTOS):
     c = []
     for t in tags:
         for p in pool.get(t, []):
             if p not in c: c.append(p)
-    if not c:
-        for t in ("yarn", "fabric", "weaving", "spinning") if pool is PHOTOS else ("loom", "spinning", "factory"):
-            c += pool.get(t, [])
+    if len(c) < n:
+        for t in (("yarn", "fabric", "weaving", "spinning") if pool is PHOTOS else ("loom", "spinning", "factory")):
+            for p in pool.get(t, []):
+                if p not in c: c.append(p)
     if not c: return [None] * n
-    s = h(key) % len(c)
-    return [c[(s + i * 7) % len(c)] for i in range(n)]
+    c.sort(key=lambda p: (USE.get(os.path.basename(p), "0000"), h(key, p)))
+    out = c[:n]
+    while len(out) < n: out.append(c[len(out) % len(c)])
+    for p in out: USE[os.path.basename(p)] = CUR
+    return out
 
 # ---------- primitives ----------
 BLUE_GRADE = 0.42   # 0 = original colours, 1 = pure navy-to-sky duotone; keeps the whole feed in the blue theme

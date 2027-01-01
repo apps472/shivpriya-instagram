@@ -10,8 +10,15 @@ days = [today + datetime.timedelta(days=k) for k in range(-1, ahead + 1)]
 days = [d for d in days if cal.START <= d <= end]
 print("Building:", [d.isoformat() for d in days])
 q = json.load(open("posts/queue.json")); have = {p["id"] for p in q}; added = 0
+import v2
+UF = "posts/used.json"
+try: used = json.load(open(UF))
+except Exception: used = {}
+if days: used = {k: v for k, v in used.items() if v < days[0].isoformat()}   # the window is re-rendered, forget its old picks
+v2.USE = used
 errors = 0
 for d in days:
+    v2.CUR = d.isoformat()
     try: its = build.build("_media", d)
     except Exception as e:                      # one bad day must never stop the others
         import traceback; traceback.print_exc(); errors += 1; continue
@@ -21,5 +28,6 @@ for d in days:
     for it in its:
         if it["id"] not in have: q.append(it); have.add(it["id"]); added += 1
 json.dump(q, open("posts/queue.json", "w"), indent=2, ensure_ascii=False)
+json.dump(v2.USE, open(UF, "w"), indent=0, sort_keys=True)
 print(f"Added {added} queue items; window has {len(days)} days")
 open(os.environ.get("GITHUB_OUTPUT", "/dev/null"), "a").write(f"built={len(days)}\n")
