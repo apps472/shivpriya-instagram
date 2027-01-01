@@ -10,8 +10,12 @@ days = [today + datetime.timedelta(days=k) for k in range(-1, ahead + 1)]
 days = [d for d in days if cal.START <= d <= end]
 print("Building:", [d.isoformat() for d in days])
 q = json.load(open("posts/queue.json")); have = {p["id"] for p in q}; added = 0
+errors = 0
 for d in days:
-    for it in build.build("_media", d):
+    try: its = build.build("_media", d)
+    except Exception as e:                      # one bad day must never stop the others
+        import traceback; traceback.print_exc(); errors += 1; continue
+    for it in its:
         if it["id"] not in have: q.append(it); have.add(it["id"]); added += 1
 json.dump(q, open("posts/queue.json", "w"), indent=2, ensure_ascii=False)
 print(f"Added {added} queue items; window has {len(days)} days")

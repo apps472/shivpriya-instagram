@@ -96,8 +96,8 @@ def yarn_deck(out, r, seed):
         brand.post_icons(dk.nxt(), "Where it's used", "From Loom|To Market.", icons_for(v["u"]), page=pg(3))
         sw = swatches_for(A, v); brand.post_swatches(dk.nxt(), "Fabrics it makes", "Woven &|Knitted.", sw, [SWL[x] for x in sw], page=pg(4))
         for i, u in enumerate(v["u"][:4]):
-            h, dtl = kb.USE_LINE[u].split(": ", 1)
-            brand.post(dk.nxt(), f"End use {i + 1:02d}", stop(h) + "|", [dtl[0].upper() + dtl[1:], f"Why it works: {v['f'][i % 4].lower()}"], page=pg(5 + i))
+            h, _, dtl = kb.USE_LINE[u].partition(": ")
+            brand.post(dk.nxt(), f"End use {i + 1:02d}", stop(h) + "|", ([dtl[0].upper() + dtl[1:]] if dtl else []) + [f"Why it works: {v['f'][i % 4].lower()}"], page=pg(5 + i))
         brand.post(dk.nxt(), "Did you know?", "Fact.|Not Fiction.", [v["fact"]], page=pg(9))
         cta(dk, pg(10))
     elif ang == "buying guide":
