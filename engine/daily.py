@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build, cal
 IST = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
 today = datetime.datetime.now(IST).date(); ahead = int(os.environ.get("AHEAD") or 2)
-end = cal.START + datetime.timedelta(days=364)
+end = cal.END
 days = [today + datetime.timedelta(days=k) for k in range(-1, ahead + 1)]
 days = [d for d in days if cal.START <= d <= end]
 print("Building:", [d.isoformat() for d in days])

@@ -31,11 +31,17 @@ def pick(tags, key, n=1, pool=PHOTOS):
     return [c[(s + i * 7) % len(c)] for i in range(n)]
 
 # ---------- primitives ----------
+BLUE_GRADE = 0.42   # 0 = original colours, 1 = pure navy-to-sky duotone; keeps the whole feed in the blue theme
+def blue(p):
+    from PIL import ImageOps
+    g = ImageOps.grayscale(p); duo = ImageOps.colorize(g, black=(8, 20, 52), mid=(43, 93, 184), white=(228, 238, 252))
+    return Image.blend(p, duo, BLUE_GRADE)
 def _cover(im, photo, box, dark=0.0):
     x0, y0, x1, y1 = box; bw, bh = x1 - x0, y1 - y0
     p = Image.open(photo).convert("RGB"); s = max(bw / p.width, bh / p.height)
     p = p.resize((int(p.width * s) + 1, int(p.height * s) + 1), Image.LANCZOS)
     p = p.crop(((p.width - bw) // 2, (p.height - bh) // 2, (p.width - bw) // 2 + bw, (p.height - bh) // 2 + bh))
+    p = blue(p)
     if dark: p = Image.blend(p, Image.new("RGB", p.size, NAVY), dark)
     im.paste(p, (x0, y0))
 
@@ -282,6 +288,7 @@ def _endcard(path):
     d.text((w // 2, 845), "Mumbai · Bhiwandi · Surat · Ichalkaranji", font=F("Regular", 22), fill=MIST, anchor="mm")
     im.save(path, quality=92)
 
+GRADE = "hue=s=0.6,colorbalance=rs=-0.10:gs=-0.02:bs=0.14:rm=-0.08:bm=0.10:rh=-0.04:bh=0.06"
 def reel(out, name, beats, clip_tags, photo_tags, key):
     """beats: list of (kicker, title, lines) - 4 beats of ~6.4 s over real video clips (photos as fallback) + 3.4 s end card."""
     clips = pick(clip_tags, key, n=len(beats), pool=VIDEOS)
@@ -292,13 +299,13 @@ def reel(out, name, beats, clip_tags, photo_tags, key):
         src = clips[i]
         if src:
             inp += ["-stream_loop", "-1", "-t", str(dur), "-i", src]
-            flt.append(f"[{2*i}:v]scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,setsar=1,fps=30,trim=0:{dur},setpts=PTS-STARTPTS[b{i}]")
+            flt.append(f"[{2*i}:v]scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,setsar=1,fps=30,trim=0:{dur},setpts=PTS-STARTPTS,{GRADE}[b{i}]")
         else:
             ph = photos[i]
             if not ph:
                 ph = os.path.join(out, f"_{name}bg{i}.jpg"); Image.new("RGB", (720, 1280), NAVY).save(ph)
             inp += ["-loop", "1", "-t", str(dur), "-i", ph]
-            flt.append(f"[{2*i}:v]scale=792:1408:force_original_aspect_ratio=increase,crop=792:1408,zoompan=z='min(zoom+0.0008,1.08)':d={int(dur*30)}:s=720x1280:fps=30,setsar=1[b{i}]")
+            flt.append(f"[{2*i}:v]scale=792:1408:force_original_aspect_ratio=increase,crop=792:1408,zoompan=z='min(zoom+0.0008,1.08)':d={int(dur*30)}:s=720x1280:fps=30,setsar=1,{GRADE}[b{i}]")
         inp += ["-loop", "1", "-t", str(dur), "-i", ov]
         flt.append(f"[b{i}][{2*i+1}:v]overlay=0:0:format=auto,format=yuv420p,fade=t=in:st=0:d=0.35[v{i}]")
     ec = os.path.join(out, f"_{name}end.jpg"); _endcard(ec)

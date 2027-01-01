@@ -17,7 +17,7 @@ F27 = {d(2027,1,26):"Republic Day", d(2027,2,11):"Vasant Panchami", d(2027,3,6):
  d(2027,9,15):"Engineers' Day", d(2027,9,30):"Navratri begins", d(2027,10,2):"Gandhi Jayanti", d(2027,10,7):"World Cotton Day",
  d(2027,10,9):"Dussehra", d(2027,10,16):"1 year of our Instagram", d(2027,10,18):"Karwa Chauth", d(2027,10,27):"Dhanteras",
  d(2027,10,28):"Choti Diwali", d(2027,10,29):"Diwali + Yarns AI turns 1", d(2027,10,30):"Govardhan Puja / New Year (Gujarati)",
- d(2027,10,31):"Bhai Dooj", d(2027,11,2):"Labh Pancham (confirm)", d(2027,11,4):"Chhath Puja", d(2027,11,14):"Guru Nanak Jayanti (confirm)"}
+ d(2027,10,31):"Bhai Dooj", d(2027,11,2):"Labh Pancham (confirm)", d(2027,11,4):"Chhath Puja", d(2027,11,14):"Guru Nanak Jayanti (confirm)", d(2027,12,25):"Christmas", d(2027,12,31):"New Year's Eve", d(2028,1,1):"New Year 2028"}
 for i in range(1, 9): F27.setdefault(d(2027,9,30) + datetime.timedelta(days=i), f"Navratri Day {i+1}")
 FALL = {**FEST, **F27}
 # monthly yarn focus (Jan 15 onward) -> yarn names
@@ -73,7 +73,8 @@ WEEKS = [("Polyester Ring Spun","Polyester Vortex"),("Polyester OE","SHT Yarn"),
  ("Viscose Lycra","P/V 65/35"),("Dope Dyed Colours","Melange"),("Polyester Ring Spun","DTY SD vs FD"),("Viscose Ring Spun","Combed Cotton")]
 WNOTE = {49:"Diwali best-sellers", 50:"Year-1 top 10 (part 1)", 51:"Year-1 top 10 (part 2)", 33:"Panipat home furnishing", 34:"Tirupur knitting",
  35:"Surat saree yarns", 36:"Bhiwandi weaving", 18:"Holi colour week", 29:"Sustainable June"}
-TH26 = {(2026,11):"Every yarn, deeper",(2026,12):"Every yarn, deeper"}
+TH26 = {(2026,11):"Every yarn, deeper",(2026,12):"Every yarn, deeper",(2027,12):"Year-end: best of 2027",(2028,1):"Welcome 2028"}
+END = datetime.date(2028, 1, 1)
 def cnt(n): return Y[n][1] if n in Y else ""
 PLAN = [  # (pillar label, pillar source key, sub-topic slot, sub-topic angle, reel 2)
  ("Motivation","M","A","counts & uses","H · Quote of the week"),
@@ -86,9 +87,9 @@ PLAN = [  # (pillar label, pillar source key, sub-topic slot, sub-topic angle, r
 SRC = {"M":MOT,"K":KNOW,"H":HUB,"A":AI,"F":FAB,"B":BTS,"V":VAL}
 def rows():
     out, cyc = [], {k: itertools.count() for k in SRC}
-    for i in range(365):
+    for i in range((END - START).days + 1):
         dt = START + datetime.timedelta(days=i); w = i // 7; wd = dt.weekday()
-        a, b = WEEKS[min(w, len(WEEKS) - 1)]
+        a, b = WEEKS[w % len(WEEKS)]
         lab, k, slot, ang, r2 = PLAN[wd]
         key = SRC[k][next(cyc[k]) % len(SRC[k])]; top = key + (" - which yarn" if k == "F" else "")
         c1 = f"<font color='#1F4E9C'><b>{lab}</b></font> · {top}"
