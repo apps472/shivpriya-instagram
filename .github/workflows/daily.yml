@@ -25,6 +25,7 @@ jobs:
             engine/assets/lib
             engine/assets/clips
           key: media-lib-${{ hashFiles('engine/assets/manifest.json') }}
+          restore-keys: media-lib-
       - name: Download missing library files (free Unsplash / Pexels)
         run: python engine/fetch_assets.py
       - name: Render posts
@@ -43,5 +44,5 @@ jobs:
       - name: Save queue
         run: |
           git config user.name "shivpriya-bot"; git config user.email "bot@shivpriyatexchem.com"
-          git add posts/queue.json
+          git add posts/queue.json posts/used.json
           git diff --cached --quiet || (git commit -m "Queue next days" && git pull --rebase && git push)
