@@ -16,15 +16,20 @@ def photo(p):
     im.save(out, quality=80, optimize=True); os.remove(tmp); return 0
 def clip(c):
     out = os.path.join(A, "clips", c["name"])
+    if os.path.exists(out) and os.path.getsize(out) < 20000: os.remove(out)   # broken earlier conversion
     if os.path.exists(out): return 0
     raw = out + ".raw.mp4"
     if subprocess.run(["curl", "-sfL", "-m", "900", "-o", raw, c["url"]]).returncode: return 1
     d = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", raw], capture_output=True, text=True).stdout or 0)
     s = int(d) // 2 - 4 if d > 12 else 0
     r = subprocess.run(["ffmpeg", "-nostdin", "-y", "-loglevel", "error", "-ss", str(s), "-t", "7", "-i", raw, "-an", "-vf",
-                        "scale=-2:1280:force_original_aspect_ratio=increase,crop=720:1280,fps=30,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast",
+                        "scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,setsar=1,fps=30,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast",
                         "-crf", "27", "-movflags", "+faststart", out]).returncode
-    os.remove(raw); return r
+    os.remove(raw)
+    if r or not os.path.exists(out) or os.path.getsize(out) < 20000:
+        if os.path.exists(out): os.remove(out)
+        return 1
+    return 0
 with ThreadPoolExecutor(8) as ex: bp = sum(ex.map(photo, m["photos"]))
 with ThreadPoolExecutor(3) as ex: bc = sum(ex.map(clip, m["clips"]))
 print(f"photos: {len(m['photos'])} ({bp} failed) · clips: {len(m['clips'])} ({bc} failed)")

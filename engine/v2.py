@@ -14,7 +14,7 @@ PHOTOS, VIDEOS = {}, {}
 for f in _files(LIB):
     if f.endswith(".jpg"): PHOTOS.setdefault(f.split("__")[0], []).append(os.path.join(LIB, f))
 for f in _files(CLIPS):
-    if f.endswith(".mp4"): VIDEOS.setdefault(f.split("__")[0], []).append(os.path.join(CLIPS, f))
+    if f.endswith(".mp4") and os.path.getsize(os.path.join(CLIPS, f)) > 20000: VIDEOS.setdefault(f.split("__")[0], []).append(os.path.join(CLIPS, f))
 
 def h(*a): return int(hashlib.md5("|".join(map(str, a)).encode()).hexdigest()[:8], 16)
 
@@ -296,7 +296,7 @@ def _endcard(path):
 GRADE = "hue=s=0.6,colorbalance=rs=-0.10:gs=-0.02:bs=0.14:rm=-0.08:bm=0.10:rh=-0.04:bh=0.06"
 def reel(out, name, beats, clip_tags, photo_tags, key):
     """beats: list of (kicker, title, lines) - 4 beats of ~6.4 s over real video clips (photos as fallback) + 3.4 s end card."""
-    clips = pick(clip_tags, key, n=len(beats), pool=VIDEOS)
+    clips = pick(clip_tags, key, n=len(beats), pool=VIDEOS) if clip_tags else [None] * len(beats)
     photos = pick(photo_tags, key + "p", n=len(beats))
     inp, flt, n = [], [], len(beats); dur = 6.4
     for i, (k, t, ls) in enumerate(beats):
@@ -318,9 +318,14 @@ def reel(out, name, beats, clip_tags, photo_tags, key):
     flt.append("".join(f"[v{i}]" for i in range(n + 1)) + f"concat=n={n+1}:v=1:a=0[vout]")
     total = dur * n + 3.4
     mp4 = os.path.join(out, f"{name}.mp4")
-    subprocess.run(["ffmpeg", "-nostdin", "-y", "-loglevel", "error"] + inp + ["-f", "lavfi", "-t", str(total), "-i", "anullsrc=r=44100:cl=stereo",
+    rc = subprocess.run(["ffmpeg", "-nostdin", "-y", "-loglevel", "error"] + inp + ["-f", "lavfi", "-t", str(total), "-i", "anullsrc=r=44100:cl=stereo",
                     "-filter_complex", ";".join(flt), "-map", "[vout]", "-map", f"{2*n+1}:a", "-t", str(total), "-c:v", "libx264", "-preset", "fast",
-                    "-crf", "27", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "64k", "-movflags", "+faststart", mp4], check=True)
+                    "-crf", "27", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "64k", "-movflags", "+faststart", mp4]).returncode
+    if rc and clip_tags:   # a bad clip must never cost the reel: retry on photos only
+        for f in os.listdir(out):
+            if f.startswith(f"_{name}"): os.remove(os.path.join(out, f))
+        return reel(out, name, beats, [], photo_tags, key)
+    if rc: raise RuntimeError(f"reel {name} failed")
     for f in os.listdir(out):
         if f.startswith(f"_{name}"): os.remove(os.path.join(out, f))
     return os.path.basename(mp4)
