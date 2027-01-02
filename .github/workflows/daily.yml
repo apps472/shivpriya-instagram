@@ -7,6 +7,9 @@ on:
       ahead:
         description: "Days ahead to build"
         default: "2"
+      post_today:
+        description: "Post all of today's posts right away (1 = yes)"
+        default: "0"
 permissions:
   contents: write
 concurrency: { group: instagram-post, cancel-in-progress: false }
@@ -33,6 +36,7 @@ jobs:
         run: python engine/daily.py
         env:
           AHEAD: ${{ github.event.inputs.ahead }}
+          POST_TODAY: ${{ github.event.inputs.post_today }}
       - name: Publish media branch
         if: steps.render.outputs.built != '0'
         run: |
@@ -44,5 +48,5 @@ jobs:
       - name: Save queue
         run: |
           git config user.name "shivpriya-bot"; git config user.email "bot@shivpriyatexchem.com"
-          git add posts/queue.json posts/used.json
+          git add posts/queue.json posts/used.json; git add posts/build_errors.txt 2>/dev/null || true
           git diff --cached --quiet || (git commit -m "Queue next days" && git pull --rebase && git push)
