@@ -312,7 +312,8 @@ def reel(out, name, beats, clip_tags, photo_tags, key):
             inp += ["-loop", "1", "-t", str(dur), "-i", ph]
             flt.append(f"[{2*i}:v]scale=792:1408:force_original_aspect_ratio=increase,crop=792:1408,zoompan=z='min(zoom+0.0008,1.08)':d={int(dur*30)}:s=720x1280:fps=30,setsar=1,{GRADE}[b{i}]")
         inp += ["-loop", "1", "-t", str(dur), "-i", ov]
-        flt.append(f"[b{i}][{2*i+1}:v]overlay=0:0:format=auto,format=yuv420p,fade=t=in:st=0:d=0.35[v{i}]")
+        fd = ",fade=t=in:st=0:d=0.35" if i else ""   # first frame must not be black: Instagram uses it as the grid cover
+        flt.append(f"[b{i}][{2*i+1}:v]overlay=0:0:format=auto,format=yuv420p{fd}[v{i}]")
     ec = os.path.join(out, f"_{name}end.jpg"); _endcard(ec)
     inp += ["-loop", "1", "-t", "3.4", "-i", ec]; flt.append(f"[{2*n}:v]fps=30,format=yuv420p,setsar=1,fade=t=in:st=0:d=0.35[v{n}]")
     flt.append("".join(f"[v{i}]" for i in range(n + 1)) + f"concat=n={n+1}:v=1:a=0[vout]")
