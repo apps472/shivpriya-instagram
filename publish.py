@@ -47,7 +47,7 @@ def publish(p):
     elif t == "story":
         k = "video_url" if is_vid(urls[0]) else "image_url"
         cid = call("POST", f"{USER}/media", media_type="STORIES", **{k: urls[0]})["id"]
-    elif t == "reel": cid = call("POST", f"{USER}/media", media_type="REELS", video_url=urls[0], caption=cap, share_to_feed="true")["id"]
+    elif t == "reel": cid = call("POST", f"{USER}/media", media_type="REELS", video_url=urls[0], caption=cap, share_to_feed="true", thumb_offset="2500")["id"]
     elif t == "carousel":
         kids = []
         for u in urls[:10]:
